@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GIẢI MẬT THƯ - Toán 6</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#e4f7ff,#fff5d9);color:#17324d}
+.app{max-width:1200px;margin:auto;padding:18px} header{background:linear-gradient(120deg,#1466ad,#23a8ae);color:#fff;border-radius:24px;padding:20px;text-align:center}
+h1{margin:0;font-size:clamp(30px,5vw,50px)} .card{background:#ffffffee;margin-top:18px;padding:22px;border-radius:22px;box-shadow:0 6px 20px #0002}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} input{width:100%;padding:12px;border:2px solid #cce1ed;border-radius:12px;font-size:16px;margin-top:6px}
+button{border:0;border-radius:13px;padding:12px 18px;font-weight:700;font-size:16px;cursor:pointer} .primary{background:#1769aa;color:#fff} .secondary{background:#e5f5ff;color:#1769aa} .danger{background:#ffe0e6;color:#a52d45}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px} .hidden{display:none!important}
+.instructions{background:#fff8d7;border-left:7px solid #ffd166;padding:15px;border-radius:14px;line-height:1.55}
+.score{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap} .badge{background:#e8f7ee;padding:8px 13px;border-radius:999px;font-weight:700}
+.q{font-size:23px;font-weight:800;line-height:1.45;margin-top:20px} .opts{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}
+.opt{text-align:left;background:#f5fbff;border:2px solid #cbe6f3;min-height:62px} .opt:disabled{cursor:not-allowed}
+.feedback{padding:14px;border-radius:13px;margin-top:15px;font-weight:800} .ok{background:#def7e8;color:#137343} .no{background:#ffe5e9;color:#a52d45}
+.mystery{background:#152a46;color:white;border-radius:16px;padding:14px;margin-top:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{width:46px;height:46px;border:2px dashed #fff8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e5eef4;text-align:center}th{background:#e8f6ff;color:#1769aa} td:first-child,th:first-child{text-align:left}
+.bar{height:12px;background:#edf2f5;border-radius:99px;overflow:hidden;display:flex} .yes{background:#36b37e} .wrong{background:#e85d75}
+@media(max-width:760px){.grid,.opts{grid-template-columns:1fr}}
+</style></head><body><div class="app">
+<header><h1>🔐 GIẢI MẬT THƯ</h1><div>Toán 6 · Ước chung – Ước chung lớn nhất</div></header>
+
+<section id="start" class="card"><h2>🚀 Khởi đầu</h2>
+<div class="instructions"><b>Hướng dẫn:</b> Trả lời các câu hỏi để tìm các chữ cái ẩn giấu trong đáp án đúng.
+Mỗi câu trả lời đúng nhận 1 chữ cái — <b>chữ cái chính xác là chữ cái nằm trong ngoặc ở cuối đáp án đúng</b>.
+Sau khi trả lời, em chỉ biết <b>đúng hay sai</b>; nếu sai, trò chơi <b>không hiện đáp án đúng</b>.
+Câu 1–5: 1 điểm/câu; câu 6: 2 điểm; câu 7: 3 điểm.</div>
+<div class="grid" style="margin-top:16px">
+<div><b>Họ và tên</b><input id="name" placeholder="Nhập họ và tên"></div>
+<div><b>Tổ / Nhóm</b><input id="team" placeholder="Ví dụ: Tổ 2"></div>
+<div><b>Lớp</b><input id="cls" placeholder="Ví dụ: 6B"></div></div>
+<div class="actions"><button class="primary" onclick="start()">🎮 Bắt đầu</button>
+<button class="secondary" onclick="leaderboard()">🏆 Bảng xếp hạng</button>
+<button class="secondary" onclick="statistics()">📊 Thống kê</button>
+<button class="danger" onclick="clearBoard()">🗑️ Xóa bảng xếp hạng</button></div></section>
+
+<section id="game" class="card hidden"><div class="score">
+<div id="info" class="badge"></div><div class="badge">Điểm: <span id="score">0</span></div><div class="badge">Câu <span id="num">1</span>/7</div></div>
+<div class="mystery"><b>🔎 Mật thư:</b><div id="slots"></div></div>
+<div id="question" class="q"></div><div id="options" class="opts"></div><div id="feedback"></div>
+<div class="actions"><button id="next" class="primary hidden" onclick="next()">Câu tiếp theo ➜</button></div></section>
+
+<section id="finish" class="card hidden"><h2>🎉 Hoàn thành vòng thi!</h2><div id="final"></div>
+<div class="mystery"><b>🔐 Mật thư đã giải:</b> <span id="letters"></span></div>
+<div class="actions"><button class="primary" onclick="leaderboard()">🏆 Xem bảng xếp hạng</button><button class="secondary" onclick="statistics()">📊 Xem thống kê</button><button class="secondary" onclick="location.reload()">🔄 Chơi lượt mới</button></div></section>
+
+<section id="board" class="card hidden"><h2>🏆 BẢNG XẾP HẠNG</h2><div id="boardBody"></div>
+<div class="actions"><button class="secondary" onclick="back()">Quay lại</button><button class="danger" onclick="clearBoard()">🗑️ Xóa bảng xếp hạng</button></div></section>
+<section id="stats" class="card hidden"><h2>📊 TỈ LỆ TRẢ LỜI ĐÚNG / SAI</h2><div id="statsBody"></div><div class="actions"><button class="secondary" onclick="back()">Quay lại</button></div></section>
+</div>
+
+<script>
+const Q=[{'q': 'Tập hợp các ước chung của 16 và 24 là:', 'opts': ['1; 2; 4', '1; 2; 4; 8', '1; 2; 4; 6; 8', '1; 2; 4; 8; 16'], 'ans': 1, 'letter': 'T', 'pts': 1}, {'q': 'Khẳng định nào sau đây sai?', 'opts': ['ƯCLN của hai số nguyên tố cùng nhau luôn bằng 1', 'Số 1 chỉ có duy nhất một ước', 'ƯCLN(a, 1) = a với mọi số tự nhiên a', 'Mọi ước chung của a và b đều là ước của ƯCLN(a,b)'], 'ans': 2, 'letter': 'O', 'pts': 1}, {'q': 'Cho hai số tự nhiên a = 2³·3·5 và b = 2²·3². Giá trị ƯCLN(a,b) là:', 'opts': ['2·3', '2²·3', '2³·3²·5', '2²·3·5'], 'ans': 1, 'letter': 'A', 'pts': 1}, {'q': 'Biết ƯCLN(a,b) = 20. Hỏi hai số a và b có tất cả bao nhiêu ước chung?', 'opts': ['4 ước chung', '5 ước chung', '6 ước chung', '7 ước chung'], 'ans': 2, 'letter': 'N', 'pts': 1}, {'q': 'ƯCLN (18, 24, 30) là:', 'opts': ['3', '24', '12', '6'], 'ans': 3, 'letter': 'H', 'pts': 1}, {'q': 'Khối 6 của một trường THCS có 72 học sinh nam và 60 học sinh nữ. Thầy tổng phụ trách muốn chia đều số nam và số nữ vào các đội sao cho mỗi đội có một số nam và số nữ như nhau. Hỏi có thể chia được nhiều nhất bao nhiêu đội?', 'opts': ['6 đội', '12 đội', '24 đội', '36 đội'], 'ans': 1, 'letter': 'O', 'pts': 2}, {'q': 'Khi chia 72 học sinh nam và 60 học sinh nữ vào đều các đội với số đội được chia là nhiều nhất thì mỗi đội có bao nhiêu học sinh nam và bao nhiêu học sinh nữ?', 'opts': ['6 nam và 5 nữ', '12 nam và 10 nữ', '5 nam và 6 nữ', '7 nam và 5 nữ'], 'ans': 0, 'letter': 'C', 'pts': 3}];
+let i=0,score=0,player=null,got=Array(7).fill(""),locked=false;
+let stats=JSON.parse(localStorage.getItem("gmt_stats")||"null")||Array.from({length:7},()=>({correct:0,wrong:0}));
+let board=JSON.parse(localStorage.getItem("gmt_board")||"[]")||[];
+function save(){localStorage.setItem("gmt_stats",JSON.stringify(stats));localStorage.setItem("gmt_board",JSON.stringify(board));}
+function start(){
+ let name=document.getElementById("name").value.trim(),team=document.getElementById("team").value.trim(),cls=document.getElementById("cls").value.trim();
+ if(!name||!team||!cls) return alert("Vui lòng nhập đầy đủ Họ và tên, Tổ/Nhóm và Lớp.");
+ player={name,team,cls};i=0;score=0;got=Array(7).fill("");locked=false;
+ ["start","finish","board","stats"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById("game").classList.remove("hidden");
+ document.getElementById("info").textContent=`${name} · ${team} · ${cls}`;render();
+}
+function render(){
+ let x=Q[i];document.getElementById("num").textContent=i+1;document.getElementById("score").textContent=score;
+ document.getElementById("question").textContent=`Câu ${i+1}. ${x.q} (${x.pts} điểm)`;
+ let box=document.getElementById("options");box.innerHTML="";
+ x.opts.forEach((o,k)=>{let b=document.createElement("button");b.className="opt";b.innerHTML=`<b>${String.fromCharCode(65+k)}.</b> ${o}`;b.onclick=()=>answer(k);box.appendChild(b);});
+ document.getElementById("feedback").innerHTML="";document.getElementById("next").classList.add("hidden");locked=false;slots();
+}
+function answer(k){
+ if(locked)return;locked=true;Q[i].opts.forEach((_,j)=>document.querySelectorAll(".opt")[j].disabled=true);
+ let ok=k===Q[i].ans;
+ if(ok){score+=Q[i].pts;got[i]=Q[i].letter;stats[i].correct++;document.getElementById("feedback").innerHTML=`<div class="feedback ok">✅ CHÍNH XÁC! Em nhận được chữ cái <b>${Q[i].letter}</b>.</div>`;}
+ else{stats[i].wrong++;document.getElementById("feedback").innerHTML=`<div class="feedback no">❌ CHƯA CHÍNH XÁC! Em chưa nhận được chữ cái ở câu này.</div>`;}
+ save();document.getElementById("score").textContent=score;document.getElementById("next").textContent=i===6?"🏁 Hoàn thành":"Câu tiếp theo ➜";document.getElementById("next").classList.remove("hidden");slots();
+}
+function slots(){let s=document.getElementById("slots");s.innerHTML="";got.forEach(x=>{let e=document.createElement("span");e.className="slot";e.textContent=x||"•";s.appendChild(e)})}
+function next(){if(i<6){i++;render()}else finish()}
+function finish(){board.push({...player,score,letters:got.join(""),time:new Date().toLocaleString("vi-VN")});board.sort((a,b)=>b.score-a.score);save();
+document.getElementById("game").classList.add("hidden");document.getElementById("finish").classList.remove("hidden");
+document.getElementById("final").innerHTML=`<p><b>${player.name}</b> (${
+player.team} · ${player.cls}) đạt <b>${score}/10 điểm</b>.</p>`;document.getElementById("letters").textContent=got.map(x=>x||"—").join(" ")}
+function leaderboard(){hide();document.getElementById("board").classList.remove("hidden");if(!board.length){document.getElementById("boardBody").innerHTML="<p>Chưa có lượt chơi nào.</p>";return}
+let r=board.map((x,n)=>`<tr><td>${n+1}</td><td>${safe(x.name)}</td><td>${safe(x.team)}</td><td>${safe(x.cls)}</td><td><b>${x.score}</b></td><td>${safe(x.letters)}</td></tr>`).join("");
+document.getElementById("boardBody").innerHTML=`<table><tr><th>Hạng</th><th>Họ và tên</th><th>Tổ/Nhóm</th><th>Lớp</th><th>Điểm</th><th>Chữ cái</th></tr>${r}</table>`}
+function statistics(){hide();document.getElementById("stats").classList.remove("hidden");let r=stats.map((x,n)=>{let t=x.correct+x.wrong,p=t?Math.round(x.correct/t*100):0;return `<tr><td>Câu ${n+1}</td><td>${x.correct}</td><td>${x.wrong}</td><td>${p}%</td><td><div class="bar"><span class="yes" style="width:${p}%"></span><span class="wrong" style="width:${100-p}%"></span></div></td></tr>`}).join("");document.getElementById("statsBody").innerHTML=`<table><tr><th>Câu</th><th>Đúng</th><th>Sai</th><th>Tỉ lệ đúng</th><th></th></tr>${r}</table>`}
+function clearBoard(){let p=prompt("Nhập mật khẩu để xóa bảng xếp hạng:");if(p!=="Giaovien123"){if(p!==null)alert("Mật khẩu không đúng.");return}if(confirm("Xóa bảng xếp hạng và thống kê?")){board=[];stats=Array.from({length:7},()=>({correct:0,wrong:0}));save();alert("Đã xóa.");leaderboard()}}
+function hide(){["start","game","finish","board","stats"].forEach(x=>document.getElementById(x).classList.add("hidden"))}
+function back(){hide();document.getElementById("start").classList.remove("hidden")}
+function safe(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+</script></body></html>
